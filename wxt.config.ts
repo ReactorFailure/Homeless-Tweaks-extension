@@ -8,7 +8,10 @@ export default defineConfig({
     permissions: ['storage'],
     host_permissions: ['https://*.roblox.com/*'],
     browser_specific_settings: {
-      gecko: { id: 'HomelessTweaks@BoiledSoup.tech' }
+      gecko: { 
+        id: 'HomelessTweaks@BoiledSoup.tech', 
+        data_collection_permissions: { required: ['none'] }
+      }
     }
   },
 });
