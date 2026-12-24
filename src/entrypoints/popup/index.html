@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roblox Home Tweaks</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <h1>Roblox Home Tweaks</h1>
+        <p class="sub">Changes save automatically and apply to open Roblox tabs right away.</p>
+      </header>
+
+      <section class="card">
+        <h2>Recommendations</h2>
+        <p class="hint">What to do with Roblox's recommended sections on the homepage.</p>
+        <div class="choices">
+          <label class="choice">
+            <input type="radio" name="mode" value="dropdown" />
+            <span><strong>Dropdown</strong><small>Collapse them under "whatever bs roblox is recommending".</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mode" value="hidden" />
+            <span><strong>Hide completely</strong><small>They never show up.</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mode" value="shown" />
+            <span><strong>Show normally</strong><small>Keep them below your Favorites.</small></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Bookmarks</h2>
+        <label class="row">
+          <span>
+            <strong>Ask which group to use</strong>
+            <small>When you bookmark a game, pick a group first (only if you have groups).</small>
+          </span>
+          <input type="checkbox" id="ask" class="switch" />
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Appearance</h2>
+        <p class="hint">"Match Roblox" uses the theme from the last Roblox tab you opened.</p>
+        <div class="segmented">
+          <label><input type="radio" name="theme" value="auto" />Match Roblox</label>
+          <label><input type="radio" name="theme" value="light" />Light</label>
+          <label><input type="radio" name="theme" value="dark" />Dark</label>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status">Saved</div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
