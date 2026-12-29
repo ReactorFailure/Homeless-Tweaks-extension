@@ -61,3 +61,37 @@ export async function fetchStats(universeIds: string[]): Promise<Map<string, Gam
   }
   return out;
 }
+
+export interface GameInfo {
+  name: string;
+  thumb?: string;
+}
+
+/** Current name + icon for many universes (batched, 50 per request). */
+export async function fetchGameInfos(universeIds: string[]): Promise<Map<string, GameInfo>> {
+  const out = new Map<string, GameInfo>();
+  for (let i = 0; i < universeIds.length; i += 50) {
+    const ids = universeIds.slice(i, i + 50).join(',');
+    const [games, icons] = await Promise.all([
+      getJson<{ data: { id: number; name: string }[] }>(
+        `https://games.roblox.com/v1/games?universeIds=${ids}`,
+      ),
+      getJson<{ data: { targetId: number; state?: string; imageUrl?: string }[] }>(
+        `https://thumbnails.roblox.com/v1/games/icons?universeIds=${ids}&size=256x256&format=Png&returnPolicy=PlaceHolder`,
+      ).catch(() => ({ data: [] as { targetId: number; state?: string; imageUrl?: string }[] })),
+    ]);
+
+    // Only trust finished thumbnails, so a "pending" placeholder never overwrites a good one.
+    const thumbs = new Map<string, string>();
+    for (const t of icons.data) {
+      if (t.state === 'Completed' && t.imageUrl?.startsWith('https://')) {
+        thumbs.set(String(t.targetId), t.imageUrl);
+      }
+    }
+    for (const g of games.data) {
+      const thumb = thumbs.get(String(g.id));
+      out.set(String(g.id), thumb ? { name: g.name, thumb } : { name: g.name });
+    }
+  }
+  return out;
+}

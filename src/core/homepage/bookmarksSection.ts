@@ -1,7 +1,7 @@
 import { orderedBookmarks, type BookmarkData, type BookmarkStore } from '../bookmarks';
 import { injectCss } from '../dom';
 import { BOOKMARK_FILLED, FOLDER, GRIP, PENCIL, PLUS, STAT_LIKE, STAT_PLAYERS } from '../icons';
-import { fetchStats, type GameStats } from '../robloxApi';
+import { fetchGameInfos, fetchStats, type GameStats } from '../robloxApi';
 import { isHexColor, type Bookmark, type Group } from '../types';
 import { openGroupDialog } from '../ui/groupDialog';
 import { createGroupMenu } from '../ui/groupMenu';
@@ -189,6 +189,31 @@ export function createBookmarksSection(store: BookmarkStore) {
     }
   }
 
+// ---- keep names/thumbnails fresh (at most once an hour) ----
+  const INFO_TTL = 60 * 60 * 1000;
+  let syncingInfo = false;
+
+  async function syncInfo(): Promise<void> {
+    if (syncingInfo || Date.now() - (data.infoCheckedAt ?? 0) < INFO_TTL) return;
+    const ids = [
+      ...new Set(
+        Object.values(data.bookmarks)
+          .map((b) => b.universeId)
+          .filter((id): id is string => !!id && isId(id)),
+      ),
+    ];
+    if (ids.length === 0) return;
+    syncingInfo = true;
+    try {
+      // The save triggers store.onChange, which redraws with the new data.
+      await store.applyInfo(await fetchGameInfos(ids));
+    } catch (err) {
+      console.error('[RHT] info refresh failed', err);
+    } finally {
+      syncingInfo = false;
+    }
+  }
+
   const timer = window.setInterval(() => {
     if (!document.hidden && !el.hidden) void loadStats(true);
   }, 60_000);
@@ -200,6 +225,7 @@ export function createBookmarksSection(store: BookmarkStore) {
     el.hidden = false;
     paintStats(); // instant, from cache
     void loadStats();
+    void syncInfo();
   }
 
   /** Run a store change, then redraw (works even if the adapter has no onChange). */

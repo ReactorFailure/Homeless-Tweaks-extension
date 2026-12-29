@@ -6,6 +6,7 @@ export interface BookmarkData {
   groups: Group[];
   /** Manual order of placeIds, first = shown first. Missing ones go last, newest first. */
   order: string[];
+  infoCheckedAt?: number;
 }
 
 export const BOOKMARK_KEY = 'bookmarkData';
@@ -37,7 +38,12 @@ export function orderedBookmarks(data: BookmarkData): Bookmark[] {
 export function createBookmarkStore(storage: StorageAdapter) {
   const load = async (): Promise<BookmarkData> => {
     const d = await storage.get<Partial<BookmarkData>>(BOOKMARK_KEY, {});
-    return { bookmarks: d.bookmarks ?? {}, groups: d.groups ?? [], order: d.order ?? [] };
+    return {
+      bookmarks: d.bookmarks ?? {},
+      groups: d.groups ?? [],
+      order: d.order ?? [],
+      ...(d.infoCheckedAt !== undefined ? { infoCheckedAt: d.infoCheckedAt } : {}),
+    };
   };
   const save = (d: BookmarkData) => storage.set(BOOKMARK_KEY, d);
 
@@ -64,6 +70,19 @@ export function createBookmarkStore(storage: StorageAdapter) {
       const data = await load();
       delete data.bookmarks[placeId];
       data.order = data.order.filter((id) => id !== placeId);
+      await save(data);
+    },
+
+    /** Apply fresh names/thumbnails (keyed by universeId) and record that we checked. */
+    async applyInfo(fresh: Map<string, { name: string; thumb?: string }>): Promise<void> {
+      const data = await load();
+      for (const b of Object.values(data.bookmarks)) {
+        const f = b.universeId ? fresh.get(b.universeId) : undefined;
+        if (!f) continue;
+        if (f.name) b.name = f.name;
+        if (f.thumb) b.thumb = f.thumb;
+      }
+      data.infoCheckedAt = Date.now();
       await save(data);
     },
 
