@@ -98,3 +98,12 @@ h1 { font-size: 18px; }
 .choice { padding: 9px 11px; }
 .segmented label { padding: 7px 12px; }
 .toast { bottom: 12px; }
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+}

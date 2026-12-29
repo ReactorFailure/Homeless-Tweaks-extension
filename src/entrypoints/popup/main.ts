@@ -30,6 +30,10 @@ async function applyTheme(settings: Settings): Promise<void> {
   root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 
   const settings = await loadSettings(extensionStorage);
+
+  const version = document.querySelector<HTMLElement>('#version');
+  if (version) version.textContent = `v${browser.runtime.getManifest().version}`;
+
   await applyTheme(settings);
 
   const radios = (name: string) =>
